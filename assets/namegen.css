@@ -1,0 +1,19 @@
+/* TLDers Domain Name Generator. Uses --tlders-* variables from TLDers Core. */
+.tlders-namegen__tlds { display: flex; flex-wrap: wrap; gap: .25rem .9rem; flex-basis: 100%; border: 0; margin: 0; padding: 0; }
+.tlders-namegen__tlds label { font-size: .95em; white-space: nowrap; }
+.tlders-namegen__notice { padding: .5rem .8rem; border-radius: var(--tlders-radius); background: rgba(180,83,9,.08); color: var(--tlders-warn); }
+.tlders-namegen__filter { display: inline-flex; gap: .4rem; align-items: center; margin-bottom: .75rem; font-size: .95em; }
+.tlders-namegen__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.tlders-namegen__item { padding: .75rem .9rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-namegen__item[hidden] { display: none; }
+.tlders-namegen__name { font-weight: 700; font-size: 1.15em; word-break: break-all; }
+.tlders-namegen__ai { font-size: .65em; vertical-align: middle; padding: .1em .45em; border-radius: 999px; background: rgba(37,99,235,.12); color: var(--tlders-accent); }
+.tlders-namegen__reason { color: var(--tlders-muted); font-size: .9em; margin: .15rem 0 .5rem; }
+.tlders-namegen__chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tlders-namegen__chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25em .6em; border-radius: 999px; font-size: .88em; border: 1px solid var(--tlders-border); max-width: 100%; }
+.tlders-namegen__chip.is-free { border-color: var(--tlders-ok); color: var(--tlders-ok); }
+.tlders-namegen__chip.is-taken { color: var(--tlders-muted); }
+.tlders-namegen__chip.is-taken .tlders-namegen__domain { text-decoration: line-through; }
+.tlders-namegen__domain { word-break: break-all; }
+.tlders-namegen__check { font: inherit; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; }
+.tlders-namegen__register { font-weight: 700; color: var(--tlders-accent-text); background: var(--tlders-accent); padding: .1em .6em; border-radius: 999px; text-decoration: none; }
