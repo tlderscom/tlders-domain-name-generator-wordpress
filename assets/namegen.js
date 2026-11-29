@@ -14,7 +14,12 @@
 		} else {
 			html += '<span class="tlders-namegen__domain">' + esc(d.domain) + '</span> <small>' + esc(label) + '</small>';
 		}
-		if (d.register) {
+		if (d.registrars && d.registrars.length) {
+			// Several registrars to compare (TLDers Pro).
+			html += ' ' + d.registrars.map(function (r) {
+				return '<a class="tlders-namegen__register" href="' + esc(r.url) + '" target="_blank" rel="sponsored nofollow noopener">' + esc(r.label) + '</a>';
+			}).join(' ');
+		} else if (d.register) {
 			html += ' <a class="tlders-namegen__register" href="' + esc(d.register) + '" target="_blank" rel="sponsored nofollow noopener">' + esc(cfg.registerText) + '</a>';
 		}
 		return html + '</span>';
@@ -58,7 +63,7 @@
 			out.setAttribute('aria-busy', 'true');
 			out.innerHTML = '<p class="tlders-loading">' + esc(T.i18n.loading) + '</p>';
 			T.api('names', { q: form.q.value, style: form.style.value, tlds: tlds.join(',') })
-				.then(function (data) { out.innerHTML = render(data); applyFilter(out); })
+				.then(function (data) { out.innerHTML = render(data); applyFilter(out); root.dispatchEvent(new CustomEvent('tlders:names', { bubbles: true, detail: data })); })
 				.catch(function (err) { out.innerHTML = '<p class="tlders-error" role="alert">' + esc(err.message) + '</p>'; })
 				.finally(function () { btn.disabled = false; out.removeAttribute('aria-busy'); });
 		});
@@ -81,6 +86,7 @@
 						if (old) old.outerHTML = chip(d);
 					});
 					applyFilter(out);
+					root.dispatchEvent(new CustomEvent('tlders:names', { bubbles: true, detail: data }));
 				})
 				.catch(function () {
 					chips.forEach(function (c) { var b = c.querySelector('button'); if (b) { b.disabled = false; b.textContent = c.getAttribute('data-domain') + ' · ' + t.unknown; } });

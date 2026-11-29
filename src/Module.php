@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\NameGen;
 
+use TLDers\Core\Features;
 use TLDers\Core\Domain;
 use TLDers\Core\Module as Base;
 use TLDers\Core\RateLimiter;
@@ -20,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -33,6 +34,24 @@ final class Module extends Base {
 
 	protected function menu_title(): string {
 		return __( 'Name Generator', 'tlders-domain-name-generator' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'AI name ideas with your own Anthropic API key, plus a local generator', 'tlders-domain-name-generator' ),
+			__( 'Live availability checks through each registry\'s RDAP server', 'tlders-domain-name-generator' ),
+			__( 'Register button with your affiliate link', 'tlders-domain-name-generator' ),
+			__( 'Cost and abuse limits, caching, shortcode and block', 'tlders-domain-name-generator' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'namegen.registrars' => array( 'label' => __( 'Compare registrars', 'tlders-domain-name-generator' ), 'description' => __( 'Several registrars per TLD, each with its own affiliate link, so visitors choose where to register.', 'tlders-domain-name-generator' ) ),
+			'namegen.shortlist' => array( 'label' => __( 'Visitor shortlist', 'tlders-domain-name-generator' ), 'description' => __( 'Visitors star names they like and share the list with one link.', 'tlders-domain-name-generator' ) ),
+			'namegen.leads' => array( 'label' => __( '"Email me these names"', 'tlders-domain-name-generator' ), 'description' => __( 'Visitors email their shortlist to themselves, with an optional newsletter opt-in; you get a lead list with CSV export.', 'tlders-domain-name-generator' ) ),
+			'namegen.report' => array( 'label' => __( 'Popular searches report', 'tlders-domain-name-generator' ), 'description' => __( 'The keywords and extensions your visitors search for most, over the last 30 or 90 days.', 'tlders-domain-name-generator' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -210,16 +229,22 @@ final class Module extends Base {
 			foreach ( $tlds as $tld ) {
 				$domain    = $idea['name'] . '.' . $tld;
 				$available = array_key_exists( $domain, $checks ) ? $checks[ $domain ] : 'unchecked';
-				$domains[] = array(
-					'domain'    => $domain,
-					'tld'       => $tld,
-					'available' => $available,
-					'register'  => true === $available ? $this->register_link( $domain ) : '',
+				/** One domain in the results (TLDers Pro adds more registrars to compare). */
+				$domains[] = apply_filters(
+					'tlders_namegen_domain',
+					array(
+						'domain'    => $domain,
+						'tld'       => $tld,
+						'available' => $available,
+						'register'  => true === $available ? $this->register_link( $domain ) : '',
+					)
 				);
 			}
 			$results[] = array( 'name' => $idea['name'], 'reason' => $idea['reason'], 'ai' => 'ai' === $source && empty( $idea['local'] ), 'domains' => $domains );
 		}
 
+		/** A search was answered (TLDers Pro counts popular keywords and TLDs). */
+		do_action( 'tlders_namegen_searched', $q, $style, $tlds, $source );
 		return array( 'source' => $source, 'notice' => $notice, 'tlds' => $tlds, 'results' => $results );
 	}
 
@@ -237,7 +262,7 @@ final class Module extends Base {
 		}
 		$out = array();
 		foreach ( ( new Availability() )->check( $domains ) as $domain => $available ) {
-			$out[] = array( 'domain' => $domain, 'available' => $available, 'register' => true === $available ? $this->register_link( $domain ) : '' );
+			$out[] = apply_filters( 'tlders_namegen_domain', array( 'domain' => $domain, 'tld' => Domain::tld( $domain ), 'available' => $available, 'register' => true === $available ? $this->register_link( $domain ) : '' ) );
 		}
 		return array( 'results' => $out );
 	}
@@ -278,5 +303,15 @@ final class Module extends Base {
 		}
 		$html .= '</fieldset>';
 		return $this->tool_markup( 'tlders-namegen', $html, $atts['button'] );
+	}
+
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_namegen_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 }

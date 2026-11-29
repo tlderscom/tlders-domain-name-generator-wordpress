@@ -4,7 +4,7 @@ AI-powered domain name suggestions for WordPress, with live availability checks.
 
 Visitors describe their project and pick a style and extensions. They get name ideas with a one-line reason each, see which domains are available, and can click through to register them with your affiliate link.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress).
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## How it works
@@ -41,6 +41,21 @@ Otherwise, paste it in the settings. The key is never shown again in the page so
 
 ## Register button
 Set **Register link** to your registrar's search URL with `{domain}` in it, for example `https://www.namecheap.com/domains/registration/results/?domain={domain}&affid=YOURID`. Available domains then get a Register button marked `rel="sponsored"`.
+
+## Free and Pro
+Everything above is free and complete. [TLDers Pro](https://tlders.com/) adds:
+- **Registrar comparison:** several registrars per TLD.
+- **Visitor shortlist** with share links.
+- **"Email me these names"** lead capture, with opt-in and CSV export.
+- **Popular searches report.**
+
+**Hooks** (version 0.2.0):
+- `tlders_namegen_domain` filters each domain result. A `registrars` list of `{label, url}` is shown as several links.
+- `tlders_namegen_searched` runs after each search.
+- The tool fires a `tlders:names` DOM event with the results.
+
+## Your data
+Deleting the plugin keeps settings unless **Delete a TLDers plugin's data when the plugin is deleted** is ticked on the TLDers dashboard. See `uninstall.php`.
 
 ## Install
 Copy this folder to `wp-content/plugins/tlders-domain-name-generator/` (the folder must be named `tlders-domain-name-generator`), or zip it and upload it in **Plugins → Add New → Upload**. Then activate it.
