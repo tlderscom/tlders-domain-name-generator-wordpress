@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers Domain Name Generator
  * Plugin URI:        https://tlders.com/
  * Description:       AI-powered domain name suggestions (Claude) with a built-in local generator and live RDAP availability checks. Shortcode: [tlders_name_generator]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core

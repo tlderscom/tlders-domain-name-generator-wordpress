@@ -2,10 +2,10 @@
 Contributors: tlders
 Tags: domain name generator, business name, ai, domain availability, affiliate
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,9 @@ Deleting the plugin keeps its settings (including the API key) unless you tick *
 With an API key set, the visitor's project description is sent to the Anthropic API (https://api.anthropic.com) to generate names. Anthropic terms: https://www.anthropic.com/legal/commercial-terms, privacy: https://www.anthropic.com/legal/privacy. The plugin adds a suggested paragraph to your privacy policy. To check availability, candidate domain names (never visitor data) are sent to the IANA RDAP bootstrap service (https://data.iana.org) and to the registries' RDAP servers.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * Free vs Pro: Pro feature declarations and hooks for TLDers Pro.
