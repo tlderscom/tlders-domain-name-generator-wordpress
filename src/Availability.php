@@ -39,7 +39,8 @@ final class Availability {
 			$requests[ $domain ] = array(
 				'url'     => $base . 'domain/' . rawurlencode( $domain ),
 				'headers' => array( 'Accept' => 'application/rdap+json' ),
-				'type'    => Requests::GET,
+				// HEAD: some registries (.com, .net) end a GET 404 without a clean TLS close, which reads as a failure.
+				'type'    => Requests::HEAD,
 			);
 		}
 
