@@ -21,7 +21,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.2';
+		return '0.2.3';
 	}
 
 	public function description(): string {
@@ -38,7 +38,7 @@ final class Module extends Base {
 
 	public function free_features(): array {
 		return array(
-			__( 'AI name ideas with your own Anthropic API key, plus a local generator', 'tlders-domain-name-generator' ),
+			__( 'AI name ideas through the AI provider set up in WordPress, plus a local generator', 'tlders-domain-name-generator' ),
 			__( 'Live availability checks through each registry\'s RDAP server', 'tlders-domain-name-generator' ),
 			__( 'Register button with your affiliate link', 'tlders-domain-name-generator' ),
 			__( 'Cost and abuse limits, caching, shortcode and block', 'tlders-domain-name-generator' ),
@@ -56,10 +56,7 @@ final class Module extends Base {
 
 	public function settings_fields(): array {
 		return array(
-			'ai_enabled'    => array( 'type' => 'checkbox', 'label' => __( 'AI suggestions', 'tlders-domain-name-generator' ), 'default' => true, 'description' => __( 'Use Claude for suggestions when an API key is set. Visitor descriptions are sent to Anthropic, so mention this in your privacy policy.', 'tlders-domain-name-generator' ) ),
-			'api_key'       => array( 'type' => 'password', 'label' => __( 'Anthropic API key', 'tlders-domain-name-generator' ), 'default' => '', 'description' => __( 'Stored in the database. Prefer defining TLDERS_ANTHROPIC_API_KEY in wp-config.php. Leave blank to keep the saved key; enter "-" to remove it.', 'tlders-domain-name-generator' ) ),
-			'model'         => array( 'type' => 'select', 'label' => __( 'Model', 'tlders-domain-name-generator' ), 'default' => 'claude-opus-5-5', 'options' => AiClient::MODELS ),
-			'effort'        => array( 'type' => 'select', 'label' => __( 'Effort', 'tlders-domain-name-generator' ), 'default' => 'medium', 'options' => array( 'low' => __( 'Low (fastest, cheapest)', 'tlders-domain-name-generator' ), 'medium' => __( 'Medium', 'tlders-domain-name-generator' ), 'high' => __( 'High', 'tlders-domain-name-generator' ) ) ),
+			'ai_enabled'    => array( 'type' => 'checkbox', 'label' => __( 'AI suggestions', 'tlders-domain-name-generator' ), 'default' => true, 'description' => __( 'Use the AI provider connected in WordPress (Settings > Connectors, WordPress 7.0+). Visitor descriptions are sent to that provider, so mention this in your privacy policy. Without a provider, visitors get the local generator.', 'tlders-domain-name-generator' ) ),
 			'ai_count'      => array( 'type' => 'number', 'label' => __( 'AI names per search', 'tlders-domain-name-generator' ), 'default' => 20, 'min' => 5 ),
 			'ai_per_hour'   => array( 'type' => 'number', 'label' => __( 'AI searches per visitor per hour', 'tlders-domain-name-generator' ), 'default' => 5, 'min' => 1, 'description' => __( 'After this, visitors get local suggestions. Cached searches do not count.', 'tlders-domain-name-generator' ) ),
 			'ai_daily_cap'  => array( 'type' => 'number', 'label' => __( 'AI searches per day (whole site)', 'tlders-domain-name-generator' ), 'default' => 200, 'min' => 1, 'description' => __( 'A hard cap on API spend.', 'tlders-domain-name-generator' ) ),
@@ -72,27 +69,7 @@ final class Module extends Base {
 		);
 	}
 
-	/** API key field never echoes the saved key back into the page. */
-	protected function render_field( string $key, array $field ): void {
-		if ( 'password' !== $field['type'] ) {
-			parent::render_field( $key, $field );
-			return;
-		}
-		$constant = defined( 'TLDERS_ANTHROPIC_API_KEY' );
-		printf(
-			'<input type="password" id="%1$s" name="%2$s" value="" class="regular-text" autocomplete="new-password" placeholder="%3$s" %4$s>',
-			esc_attr( $this->option_name() . '_' . $key ),
-			esc_attr( $this->option_name() . '[' . $key . ']' ),
-			esc_attr( $constant ? __( 'Set in wp-config.php', 'tlders-domain-name-generator' ) : ( $this->setting( $key ) ? __( 'Saved (hidden)', 'tlders-domain-name-generator' ) : '' ) ),
-			disabled( $constant, true, false )
-		);
-		echo '<p class="description">' . esc_html( $field['description'] ) . '</p>';
-	}
-
 	protected function after_sanitize( array $clean ): array {
-		$old = (string) $this->setting( 'api_key' );
-		$new = trim( (string) $clean['api_key'] );
-		$clean['api_key'] = '-' === $new ? '' : ( '' === $new ? $old : $new );
 		$clean['tlds']         = implode( ', ', self::parse_tlds( (string) $clean['tlds'] ) ?: array( 'com' ) );
 		$clean['default_tlds'] = implode( ', ', array_intersect( self::parse_tlds( (string) $clean['default_tlds'] ), self::parse_tlds( $clean['tlds'] ) ) ?: array( 'com' ) );
 		$clean['register_url'] = str_contains( $clean['register_url'], '{domain}' ) ? esc_url_raw( str_replace( '{domain}', 'DOMAINPLACEHOLDER', $clean['register_url'] ) ) : '';
@@ -105,12 +82,8 @@ final class Module extends Base {
 		return array_values( array_unique( array_filter( $tlds, static fn( $t ) => (bool) preg_match( '/^([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/', $t ) ) ) );
 	}
 
-	public function api_key(): string {
-		return defined( 'TLDERS_ANTHROPIC_API_KEY' ) ? (string) TLDERS_ANTHROPIC_API_KEY : (string) $this->setting( 'api_key' );
-	}
-
 	public function ai_ready(): bool {
-		return (bool) $this->setting( 'ai_enabled' ) && '' !== $this->api_key();
+		return (bool) $this->setting( 'ai_enabled' ) && AiClient::available();
 	}
 
 	protected function hooks(): void {
@@ -121,7 +94,7 @@ final class Module extends Base {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) && $this->ai_ready() ) {
 			wp_add_privacy_policy_content(
 				$this->name(),
-				'<p>' . esc_html__( 'When you use our domain name generator, the description you type is sent to Anthropic (the Claude API) to generate name ideas, and the suggested domain names are checked against public domain registries (RDAP).', 'tlders-domain-name-generator' ) . '</p>'
+				'<p>' . esc_html__( 'When you use our domain name generator, the description you type is sent to the AI provider this site has connected to WordPress to generate name ideas, and the suggested domain names are checked against public domain registries (RDAP).', 'tlders-domain-name-generator' ) . '</p>'
 			);
 		}
 	}
@@ -161,8 +134,8 @@ final class Module extends Base {
 
 		if ( $this->ai_ready() ) {
 			$count     = max( 5, min( 40, (int) $this->setting( 'ai_count' ) ) );
-			$client    = new AiClient( $this->api_key(), (string) $this->setting( 'model' ), (string) $this->setting( 'effort' ) );
-			$cache_key = 'tlders_namegen_ai_' . md5( $client->model() . '|' . $style . '|' . $count . '|' . strtolower( $q ) );
+			$client    = new AiClient();
+			$cache_key = 'tlders_namegen_ai_' . md5( $style . '|' . $count . '|' . strtolower( $q ) );
 			$ai        = get_transient( $cache_key );
 
 			if ( ! is_array( $ai ) ) {
@@ -302,7 +275,7 @@ final class Module extends Base {
 			$html .= sprintf( '<label><input type="checkbox" name="tld" value="%1$s" %2$s> .%1$s</label>', esc_attr( $tld ), checked( in_array( $tld, $checked, true ), true, false ) );
 		}
 		$html .= '</fieldset>';
-		return $this->tool_markup( 'tlders-namegen', $html, $atts['button'] );
+		return self::kses( $this->tool_markup( 'tlders-namegen', $html, $atts['button'] ) );
 	}
 
 	protected function render_settings_extra(): void {
@@ -310,7 +283,7 @@ final class Module extends Base {
 		do_action( 'tlders_namegen_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}

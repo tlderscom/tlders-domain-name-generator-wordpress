@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,8 +13,8 @@ AI-powered domain name ideas for your visitors, with live availability checks an
 
 == Description ==
 
-* **AI suggestions (optional):** add your own Anthropic API key to use Claude. Every name is checked again (lowercase, 3–20 characters).
-* **Local generator:** keyword combinations, prefixes, brandable suffixes and blends. It works without an API key and fills in when the AI is unavailable or a limit is reached.
+* **AI suggestions (optional):** uses the AI provider connected in WordPress (Settings > Connectors, WordPress 7.0+). Every name is checked again (lowercase, 3–20 characters).
+* **Local generator:** keyword combinations, prefixes, brandable suffixes and blends. It works without an AI provider and fills in when the AI is unavailable or a limit is reached.
 * **Availability:** checked live through each registry's RDAP server, in parallel, with caching.
 * **Cost and abuse limits:** AI searches per visitor and per day, a one-week cache for identical searches, and allowed TLDs only.
 * **Shortcode** `[tlders_name_generator]` and a block in TLDers Blocks.
@@ -29,13 +29,18 @@ Everything above is free and complete. The optional TLDers Pro add-on adds:
 
 = Your data =
 
-Deleting the plugin keeps its settings (including the API key) unless you tick **Delete a TLDers plugin's data when the plugin is deleted** on the TLDers dashboard first.
+Deleting the plugin keeps its settings unless you tick **Delete a TLDers plugin's data when the plugin is deleted** on the TLDers dashboard first.
 
 = External services =
 
-With an API key set, the visitor's project description is sent to the Anthropic API (https://api.anthropic.com) to generate names. Anthropic terms: https://www.anthropic.com/legal/commercial-terms, privacy: https://www.anthropic.com/legal/privacy. The plugin adds a suggested paragraph to your privacy policy. To check availability, candidate domain names (never visitor data) are sent to the IANA RDAP bootstrap service (https://data.iana.org) and to the registries' RDAP servers.
+On WordPress 7.0 or later with an AI provider connected (Settings > Connectors), the visitor's project description is sent to that provider through the WordPress AI Client to generate names. The plugin has no AI service of its own and stores no API key; see your provider's terms and privacy policy. The plugin adds a suggested paragraph to your privacy policy. To check availability, candidate domain names (never visitor data) are sent to the IANA RDAP bootstrap service (https://data.iana.org) and to the registries' RDAP servers.
 
 == Changelog ==
+
+= 0.2.3 =
+* AI suggestions now use the AI provider connected in WordPress (7.0+). The plugin no longer takes an Anthropic API key.
+* Filter and escape output (WordPress.org plugin review).
+* Requires TLDers Core 0.4.0.
 
 = 0.2.2 =
 * Fix: unregistered .com and .net domains could show as unknown instead of available.

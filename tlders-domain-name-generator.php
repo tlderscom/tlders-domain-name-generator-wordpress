@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       TLDers Domain Name Generator
  * Plugin URI:        https://tlders.com/
- * Description:       AI-powered domain name suggestions (Claude) with a built-in local generator and live RDAP availability checks. Shortcode: [tlders_name_generator]
- * Version:           0.2.2
+ * Description:       AI-powered domain name suggestions (WordPress AI Client) with a built-in local generator and live RDAP availability checks. Shortcode: [tlders_name_generator]
+ * Version:           0.2.3
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core
@@ -17,8 +17,8 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'tlders_core_loaded',
 	static function (): void {
-		if ( version_compare( TLDERS_CORE_VERSION, '0.3.0', '<' ) ) {
-			add_action( 'admin_notices', static fn() => print '<div class="notice notice-error"><p>' . esc_html__( 'TLDers Domain Name Generator needs TLDers Core 0.3.0 or newer. Please update TLDers Core.', 'tlders-domain-name-generator' ) . '</p></div>' );
+		if ( version_compare( TLDERS_CORE_VERSION, '0.4.0', '<' ) ) {
+			add_action( 'admin_notices', static fn() => print '<div class="notice notice-error"><p>' . esc_html__( 'TLDers Domain Name Generator needs TLDers Core 0.4.0 or newer. Please update TLDers Core.', 'tlders-domain-name-generator' ) . '</p></div>' );
 			return;
 		}
 		require_once __DIR__ . '/src/Generator.php';

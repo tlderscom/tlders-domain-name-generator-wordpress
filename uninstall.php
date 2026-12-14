@@ -2,7 +2,7 @@
 /**
  * TLDers Domain Name Generator uninstall.
  *
- * Settings (including the API key) are kept unless "Delete a TLDers plugin's data when the plugin is deleted" is ticked on the TLDers dashboard. Cached suggestions and availability answers are always temporary.
+ * Settings are kept unless "Delete a TLDers plugin's data when the plugin is deleted" is ticked on the TLDers dashboard. Cached suggestions and availability answers are always temporary.
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
